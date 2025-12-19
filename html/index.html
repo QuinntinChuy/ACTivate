@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GUARDIAN</title>
+    <link rel="icon" type="image/png" sizes="16x16" href="GGG.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="GGG.png">
+   
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Maps API - Replace YOUR_API_KEY with your actual Google Maps API key -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap" async defer></script>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <div class="logo">
+            <span class="logo-icon"><i class="fas fa-shield-alt"></i></span>
+            <div class="logo-text">
+                <h1><span class="logo-guardian">TheGuardian</span></h1>
+                <p>Emergency Response Platform</p>
+            </div>
+        </div>
+        <div class="nav-links">
+            <button class="nav-link active" onclick="switchPage('dashboard')"><i class="fas fa-bell"></i> Dashboard</button>
+            <button class="nav-link" onclick="switchPage('map')"><i class="fas fa-map"></i> Live Map</button>
+            <button class="nav-link" onclick="switchPage('analysis')"><i class="fas fa-chart-bar"></i> Analysis</button>
+        </div>
+    </nav>
+
+    <!-- Alert Dashboard Page -->
+    <div id="dashboardPage" class="page active">
+        <div class="page-content">
+            <!-- Alert Header (Blinking) -->
+            <div id="alertHeader" class="alert-header hidden">
+                <h1 class="alert-title"><i class="fas fa-exclamation-triangle"></i> EMERGENCY ALERT RECEIVED!</h1>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Alert Details Card -->
+                <div id="alertCard" class="alert-card hidden">
+                    <div class="card-header">
+                        <h2>Emergency Alert Details</h2>
+                        <p>Immediate action required</p>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-row">
+                            <span class="label"><i class="fas fa-user"></i> User:</span>
+                            <span class="value" id="userName">John Doe</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label"><i class="fas fa-phone"></i> Phone:</span>
+                            <span class="value" id="userPhone">+1-XXX-XXX-XXXX</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label"><i class="fas fa-clock"></i> Time:</span>
+                            <span class="value" id="alertTime">2024-01-15 14:30:22 UTC</span>
+                        </div>
+                    </div>
+
+                    <div class="location-info">
+                        <span class="location-icon"><i class="fas fa-map-marker-alt"></i></span>
+                        <span id="userLocation">123 Emergency Street, City, State</span>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="viewMap()">VIEW MAP</button>
+                        <button class="btn btn-secondary" onclick="dismissAlert()">DISMISS</button>
+                    </div>
+                </div>
+
+                <!-- Quick Stats Sidebar -->
+                <div id="quickStats" class="quick-stats hidden">
+                    <h3>Response Stats</h3>
+                    <div class="stat-box">
+                        <div class="stat-number">2.3</div>
+                        <div class="stat-label">km to location</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">5:30</div>
+                        <div class="stat-label">min ETA</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">94</div>
+                        <div class="stat-label">Safety Score</div>
+                    </div>
+                </div>
+
+                <!-- No Active Alerts -->
+                <div id="noAlertCard" class="no-alert-card">
+                    <div class="no-alert-content">
+                        <div class="check-icon"><i class="fas fa-check"></i></div>
+                        <h2>No Active Alerts</h2>
+                        <p>System is monitoring for emergencies</p>
+                        <button class="btn btn-warning" onclick="simulateAlert()">SIMULATE ALERT</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Map Page -->
+    <div id="mapPage" class="page">
+        <div class="page-content">
+            <!-- Map Container -->
+            <div class="map-container">
+                <div id="map" class="map"></div>
+
+                <!-- Map Legend -->
+                <div class="map-legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #D32F2F;"></div>
+                        <span>User in Danger</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #0A1F44;"></div>
+                        <span>Responders</span>
+                    </div>
+                    <div class="legend-divider"></div>
+                    <div class="legend-item">
+                        <div class="legend-line" style="background: #48bb78;"></div>
+                        <span>Safest Route</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-line" style="background: #0A1F44;"></div>
+                        <span>Fastest Route</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Route Panel -->
+            <div class="route-panel">
+                <h3>Select Response Route</h3>
+                
+                <div class="route-selection">
+                    <button class="route-btn active" onclick="selectRoute('fastest')">
+                        <h4><i class="fas fa-bolt"></i> FASTEST ROUTE</h4>
+                        <div class="route-time">5:30</div>
+                        <div class="route-details">2.3 km • Low traffic</div>
+                    </button>
+                    <button class="route-btn" onclick="selectRoute('safest')">
+                        <span class="badge badge-ai">AI RECOMMENDED</span>
+                        <h4><i class="fas fa-shield-alt"></i> SAFEST ROUTE</h4>
+                        <div class="route-time">6:50</div>
+                        <div class="route-details">2.5 km • Safety Score: 94</div>
+                    </button>
+                </div>
+
+                <!-- Main Actions -->
+                <button class="btn btn-danger btn-large" onclick="sendAlertToResponder()">
+                    <i class="fas fa-mobile-alt"></i> SEND ALERT TO RESPONDER
+                </button>
+                <button class="btn btn-secondary btn-full" onclick="viewRouteAnalysis()">
+                    VIEW DETAILED ANALYSIS
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Route Analysis Page -->
+    <div id="analysisPage" class="page">
+        <div class="page-content">
+            <!-- Route Cards -->
+            <div class="route-cards">
+                <!-- Fastest Route Card -->
+                <div class="route-card" id="fastestCard">
+                    <div class="route-header">
+                        <span class="route-icon"><i class="fas fa-bolt"></i></span>
+                        <h3>FASTEST ROUTE</h3>
+                    </div>
+
+                    <div class="route-stats">
+                        <div class="stat-item">
+                            <span class="stat-label"><i class="fas fa-clock"></i> Travel Time</span>
+                            <span class="stat-value">5 min 30 sec</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label"><i class="fas fa-map-marker-alt"></i> Distance</span>
+                            <span class="stat-value">2.3 km</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label"><i class="fas fa-car"></i> Traffic</span>
+                            <span class="stat-value traffic-low">Low</span>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary btn-full" onclick="selectRouteAnalysis('fastest')">
+                        SELECT FASTEST ROUTE
+                    </button>
+                </div>
+
+                <!-- Safest Route Card (AI Recommended) -->
+                <div class="route-card route-card-recommended" id="safestCard">
+                    <div class="route-header">
+                        <span class="route-icon"><i class="fas fa-shield-alt"></i></span>
+                        <h3>SAFEST ROUTE</h3>
+                        <span class="badge badge-ai">AI RECOMMENDED</span>
+                    </div>
+
+                    <!-- AI Insights -->
+                    <div class="ai-insights">
+                        <div class="insights-header"><i class="fas fa-robot"></i> AI Analysis</div>
+                        <p>Avoids: High-crime zone detected by predictive analytics. This route provides optimal safety while adding minimal travel time.</p>
+                    </div>
+
+                    <div class="route-stats">
+                        <div class="stat-item">
+                            <span class="stat-label"><i class="fas fa-trophy"></i> Safety Score</span>
+                            <span class="stat-value safety-high">94/100</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label"><i class="fas fa-clock"></i> Extra Time</span>
+                            <span class="stat-value extra-time">+1 min 20 sec</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label"><i class="fas fa-map-marker-alt"></i> Distance</span>
+                            <span class="stat-value">2.5 km</span>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-success btn-full" onclick="selectRouteAnalysis('safest')">
+                        SELECT SAFEST ROUTE
+                    </button>
+                </div>
+            </div>
+
+            <!-- Send Alert Button -->
+            <button class="btn btn-danger btn-large" onclick="showSmsPreview()">
+                <i class="fas fa-mobile-alt"></i> SEND ALERT TO RESPONDER
+            </button>
+
+            <!-- SMS Preview Card -->
+            <div class="sms-preview-card hidden" id="smsPreview">
+                <div class="sms-header"><i class="fas fa-mobile-alt"></i> SMS Preview</div>
+                <div class="sms-divider"></div>
+                <div class="sms-content">
+                    ALERT: User in Danger at 37.7749° N, -122.4194° W<br>
+                    Route Link: <span class="link">https://guardian-system.com/route?id=ABC123</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
